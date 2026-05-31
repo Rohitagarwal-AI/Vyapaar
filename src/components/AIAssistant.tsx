@@ -9,7 +9,7 @@ export default function AIAssistant({ store }: { store: BusinessStore }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
-    { id: 'welcome', from: 'assistant', body: 'Namaste Mohit. I can explain today’s sales, stock alerts, pending payments, and delivery tasks. What would you like to check?' },
+    { id: 'welcome', from: 'assistant', body: `Namaste ${store.settings.ownerName.split(/\s+/)[0] || 'Owner'}. I can explain today’s sales, stock alerts, pending payments, and delivery tasks. What would you like to check?` },
   ]);
   const lowStock = useMemo(() => store.products.filter((product) => product.stock <= product.minStock), [store.products]);
   const pending = useMemo(() => store.customers.reduce((sum, customer) => sum + customer.balance, 0), [store.customers]);
@@ -21,7 +21,9 @@ export default function AIAssistant({ store }: { store: BusinessStore }) {
     }
     if (prompt.includes('payment') || prompt.includes('due') || prompt.includes('udhaar')) {
       const topDue = [...store.customers].sort((a, b) => b.balance - a.balance)[0];
-      return `Customer dues are ${currency(pending)}. Prioritize ${topDue.name}, with ${currency(topDue.balance)} pending. Send a polite reminder and confirm the next payment date.`;
+      return topDue
+        ? `Customer dues are ${currency(pending)}. Prioritize ${topDue.name}, with ${currency(topDue.balance)} pending. Send a polite reminder and confirm the next payment date.`
+        : 'There are no customer dues yet. Add customers and record credit sales to start tracking payment follow-ups.';
     }
     if (prompt.includes('delivery') || prompt.includes('task')) {
       const openDeliveries = store.deliveries.filter((delivery) => delivery.status !== 'Delivered');

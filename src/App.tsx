@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AIAssistant from './components/AIAssistant';
+import AuthScreen from './components/AuthScreen';
 import Dashboard from './components/Dashboard';
 import {
   CustomerForm,
@@ -24,6 +25,16 @@ import {
   SuppliersPage,
 } from './components/OperationsPages';
 import { initialStore } from './data/mockData';
+import {
+  authenticateAccount,
+  clearSession,
+  createAccount,
+  getAccountById,
+  getSession,
+  readWorkspace,
+  saveSession,
+  writeWorkspace,
+} from './lib/accounts';
 import { currency } from './lib/utils';
 import type {
   BusinessStore,
@@ -38,31 +49,34 @@ import type {
   StaffMember,
   Supplier,
   Customer,
+  MerchantAccount,
+  NewAccountInput,
 } from './types';
 
 type Dialog = 'product' | 'customer' | 'order' | 'payment' | 'supplier' | 'delivery' | 'staff' | null;
-const STORAGE_KEY = 'vyapaar-premium-store-v1';
 
-const readStore = (): BusinessStore => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) as BusinessStore : initialStore;
-  } catch {
-    return initialStore;
-  }
+const readActiveAccount = () => {
+  const session = getSession();
+  return session ? getAccountById(session.accountId) : null;
 };
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (match) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[match]!);
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard');
-  const [store, setStore] = useState<BusinessStore>(readStore);
+  const [account, setAccount] = useState<MerchantAccount | null>(readActiveAccount);
+  const [store, setStore] = useState<BusinessStore>(() => {
+    const activeAccount = readActiveAccount();
+    return activeAccount ? readWorkspace(activeAccount) : initialStore;
+  });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [editingProduct, setEditingProduct] = useState<Product>();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [toast, setToast] = useState('');
 
-  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(store)), [store]);
+  useEffect(() => {
+    if (account) writeWorkspace(account.id, store);
+  }, [account, store]);
   useEffect(() => {
     if (!toast) return;
     const timeout = window.setTimeout(() => setToast(''), 2600);
@@ -71,6 +85,36 @@ export default function App() {
 
   const notify = (message: string) => setToast(message);
   const closeDialog = () => { setDialog(null); setEditingProduct(undefined); };
+  const signIn = (identifier: string, password: string) => {
+    const matchedAccount = authenticateAccount(identifier, password);
+    if (!matchedAccount) return 'We could not match that email or phone with the password. Please try again.';
+    saveSession(matchedAccount.id);
+    setAccount(matchedAccount);
+    setStore(readWorkspace(matchedAccount));
+    setActivePage('dashboard');
+    return null;
+  };
+
+  const register = (input: NewAccountInput) => {
+    try {
+      const newAccount = createAccount(input);
+      saveSession(newAccount.id);
+      setAccount(newAccount);
+      setStore(readWorkspace(newAccount));
+      setActivePage('dashboard');
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Unable to create your account right now.';
+    }
+  };
+
+  const signOut = () => {
+    clearSession();
+    closeDialog();
+    setAccount(null);
+    setMobileOpen(false);
+    setActivePage('dashboard');
+  };
 
   const saveProduct = (product: Product) => {
     setStore((current) => ({ ...current, products: current.products.some((item) => item.id === product.id) ? current.products.map((item) => item.id === product.id ? product : item) : [product, ...current.products] }));
@@ -137,8 +181,22 @@ export default function App() {
     }
   };
 
+  if (!account) return <AuthScreen onSignIn={signIn} onCreateAccount={register} />;
+
   return <>
-    <Layout activePage={activePage} onNavigate={setActivePage} shop={store.settings} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}>{renderPage()}</Layout>
+    <Layout
+      activePage={activePage}
+      onNavigate={setActivePage}
+      shop={store.settings}
+      account={account}
+      onSignOut={signOut}
+      lowStockCount={store.products.filter((product) => product.stock <= product.minStock).length}
+      overdueCount={store.payments.filter((payment) => payment.status === 'Overdue').length}
+      mobileOpen={mobileOpen}
+      setMobileOpen={setMobileOpen}
+    >
+      {renderPage()}
+    </Layout>
     <AIAssistant store={store} />
     {toast && <div className="toast">{toast}</div>}
     {dialog === 'product' && <ProductForm store={store} initial={editingProduct} onClose={closeDialog} onSave={saveProduct} />}

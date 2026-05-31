@@ -13,17 +13,14 @@ import {
   UsersRound,
 } from 'lucide-react';
 import type { BusinessStore, PageId } from '../types';
-import { currency, profitForOrder, shortDate } from '../lib/utils';
+import { currency, profitForOrder, shortDate, today } from '../lib/utils';
 import { Badge, Button, Card, SectionTitle } from './ui';
 
-const revenueSeries = [42, 58, 49, 66, 61, 74, 82, 77, 91, 88, 104, 118];
-const monthLabels = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
-
-function RevenueChart() {
+function RevenueChart({ revenueSeries, monthLabels }: { revenueSeries: number[]; monthLabels: string[] }) {
   const max = Math.max(...revenueSeries);
   const points = revenueSeries.map((value, index) => {
     const x = (index / (revenueSeries.length - 1)) * 760;
-    const y = 188 - (value / max) * 160;
+    const y = 188 - (value / Math.max(max, 1)) * 160;
     return `${x},${y}`;
   }).join(' ');
 
@@ -37,9 +34,9 @@ function RevenueChart() {
           </linearGradient>
         </defs>
         {[30, 82, 134, 186].map((y) => <line key={y} x1="0" x2="760" y1={y} y2={y} stroke="#e2e8f0" strokeWidth="1" />)}
-        <polygon points={`0,210 ${points} 760,210`} fill="url(#revenueFill)" />
-        <polyline points={points} fill="none" stroke="#4f46e5" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        {revenueSeries.map((value, index) => {
+        {max > 0 && <polygon points={`0,210 ${points} 760,210`} fill="url(#revenueFill)" />}
+        {max > 0 && <polyline points={points} fill="none" stroke="#4f46e5" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+        {max > 0 && revenueSeries.map((value, index) => {
           const x = (index / (revenueSeries.length - 1)) * 760;
           const y = 188 - (value / max) * 160;
           return <circle key={value + index} cx={x} cy={y} r="4" fill="#fff" stroke="#4f46e5" strokeWidth="3" />;
@@ -64,12 +61,23 @@ export default function Dashboard({
   const profit = completedOrders.reduce((sum, order) => sum + profitForOrder(order, store.products), 0);
   const pending = store.customers.reduce((sum, customer) => sum + customer.balance, 0);
   const lowStock = store.products.filter((product) => product.stock <= product.minStock);
-  const todaysOrders = store.orders.filter((order) => order.date === '2026-05-31');
+  const todaysOrders = store.orders.filter((order) => order.date === today());
   const deliveryCounts = store.deliveries.reduce<Record<string, number>>((acc, delivery) => {
     acc[delivery.status] = (acc[delivery.status] ?? 0) + 1;
     return acc;
   }, {});
   const topProducts = [...store.products].sort((a, b) => b.sold - a.sold).slice(0, 4);
+  const chartMonths = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - (5 - index));
+    return {
+      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
+      label: new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(date),
+    };
+  });
+  const revenueSeries = chartMonths.map(({ key }) => completedOrders.filter((order) => order.date.startsWith(key)).reduce((sum, order) => sum + order.total, 0));
+  const currentMonthRevenue = revenueSeries.at(-1) ?? 0;
+  const ownerFirstName = store.settings.ownerName.split(/\s+/)[0] || 'Owner';
 
   const stats = [
     { label: 'Total sales', value: currency(sales), change: '+18.4% this month', icon: IndianRupee, tone: 'violet' },
@@ -82,7 +90,7 @@ export default function Dashboard({
     <div className="page-stack">
       <Card className="welcome-banner">
         <div>
-          <p>Good morning, Mohit</p>
+          <p>Good morning, {ownerFirstName}</p>
           <h2>Your business is moving steadily.</h2>
           <span>You have <strong>{lowStock.length} stock alerts</strong> and <strong>{currency(pending)}</strong> in customer dues to review today.</span>
         </div>
@@ -109,8 +117,8 @@ export default function Dashboard({
       <div className="dashboard-grid">
         <Card className="revenue-card">
           <SectionTitle eyebrow="Revenue trend" title="Monthly revenue" subtitle="Sales performance over the last 12 months" action={<Badge tone="green">+18.4%</Badge>} />
-          <div className="chart-metric"><strong>{currency(118000)}</strong><span>May revenue</span></div>
-          <RevenueChart />
+          <div className="chart-metric"><strong>{currency(currentMonthRevenue)}</strong><span>{chartMonths.at(-1)?.label} revenue</span></div>
+          <RevenueChart revenueSeries={revenueSeries} monthLabels={chartMonths.map((month) => month.label)} />
         </Card>
         <Card className="today-card">
           <SectionTitle eyebrow="Live desk" title="Today's orders" subtitle={`${todaysOrders.length} orders created`} action={<button className="text-link" onClick={() => onNavigate('orders')}>View all</button>} />

@@ -125,3 +125,29 @@ export interface BusinessStore {
   staff: StaffMember[];
   settings: ShopSettings;
 }
+
+export interface MerchantAccount {
+  id: string;
+  fullName: string;
+  shopName: string;
+  email: string;
+  phone: string;
+  password: string;
+  businessType: string;
+  role: 'Owner' | 'Manager';
+  createdAt: string;
+}
+
+export interface SessionUser {
+  accountId: string;
+  signedInAt: string;
+}
+
+export interface NewAccountInput {
+  fullName: string;
+  shopName: string;
+  email: string;
+  phone: string;
+  password: string;
+  businessType: string;
+}

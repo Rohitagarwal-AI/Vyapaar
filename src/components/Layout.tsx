@@ -9,6 +9,7 @@ import {
   CreditCard,
   FileBarChart,
   LayoutDashboard,
+  LogOut,
   Menu,
   PackageCheck,
   Search,
@@ -19,7 +20,7 @@ import {
   WalletCards,
   X,
 } from 'lucide-react';
-import type { PageId, ShopSettings } from '../types';
+import type { MerchantAccount, PageId, ShopSettings } from '../types';
 import { cx } from './ui';
 
 const navigation: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard }> = [
@@ -54,6 +55,10 @@ export default function Layout({
   activePage,
   onNavigate,
   shop,
+  account,
+  onSignOut,
+  lowStockCount,
+  overdueCount,
   mobileOpen,
   setMobileOpen,
   children,
@@ -61,6 +66,10 @@ export default function Layout({
   activePage: PageId;
   onNavigate: (page: PageId) => void;
   shop: ShopSettings;
+  account: MerchantAccount;
+  onSignOut: () => void;
+  lowStockCount: number;
+  overdueCount: number;
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
   children: ReactNode;
@@ -69,6 +78,8 @@ export default function Layout({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const ownerInitials = shop.ownerName.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+  const hasNotifications = lowStockCount + overdueCount > 0;
 
   return (
     <div className="app-shell">
@@ -80,7 +91,7 @@ export default function Layout({
         </div>
         <div className="shop-chip">
           <div className="shop-avatar">{shop.shopName.slice(0, 2).toUpperCase()}</div>
-          <div><strong>{shop.shopName}</strong><span>Owner workspace</span></div>
+          <div><strong>{shop.shopName}</strong><span>{account.businessType}</span></div>
           <ChevronDown size={15} />
         </div>
         <nav className="side-navigation">
@@ -105,6 +116,7 @@ export default function Layout({
           <strong>Need help?</strong>
           <span>Ask Vyapaar AI for a quick business summary.</span>
         </div>
+        <button className="sidebar-signout" onClick={onSignOut}><LogOut size={15} />Sign out</button>
       </aside>
       {mobileOpen && <div className="sidebar-overlay" onClick={() => setMobileOpen(false)} />}
 
@@ -129,15 +141,15 @@ export default function Layout({
           </div>
           <div className="top-actions">
             <div className="top-popover-wrap">
-              <button className="icon-button notification-button" onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }} aria-label="Notifications"><Bell size={18} /><i /></button>
-              {notificationsOpen && <div className="top-popover notification-popover"><strong>Notifications</strong><span>3 low-stock products need attention.</span><span>1 customer payment is overdue.</span><button onClick={() => { onNavigate('payments'); setNotificationsOpen(false); }}>Review payment alerts</button></div>}
+              <button className="icon-button notification-button" onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }} aria-label="Notifications"><Bell size={18} />{hasNotifications && <i />}</button>
+              {notificationsOpen && <div className="top-popover notification-popover"><strong>Notifications</strong>{hasNotifications ? <><span>{lowStockCount} low-stock product{lowStockCount === 1 ? '' : 's'} need attention.</span><span>{overdueCount} customer payment{overdueCount === 1 ? '' : 's'} overdue.</span><button onClick={() => { onNavigate('payments'); setNotificationsOpen(false); }}>Review payment alerts</button></> : <span>Your workspace has no urgent alerts.</span>}</div>}
             </div>
             <button className="profile-chip" onClick={() => { setProfileOpen(!profileOpen); setNotificationsOpen(false); }} aria-label="Profile menu">
-              <div>MA</div>
-              <span><strong>{shop.ownerName}</strong><small>Administrator</small></span>
+              <div>{ownerInitials}</div>
+              <span><strong>{shop.ownerName}</strong><small>{account.role}</small></span>
               <ChevronDown size={14} />
             </button>
-            {profileOpen && <div className="top-popover profile-popover"><strong>{shop.ownerName}</strong><span>{shop.phone}</span><button onClick={() => { onNavigate('settings'); setProfileOpen(false); }}>Open business settings</button></div>}
+            {profileOpen && <div className="top-popover profile-popover"><div className="profile-popover-head"><i>{ownerInitials}</i><div><strong>{shop.ownerName}</strong><span>{account.email}</span></div></div><small>{account.role} account · {account.businessType}</small><button onClick={() => { onNavigate('settings'); setProfileOpen(false); }}>Open business settings</button><button className="popover-signout" onClick={onSignOut}><LogOut size={14} />Sign out securely</button></div>}
           </div>
         </header>
 
