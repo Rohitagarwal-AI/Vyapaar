@@ -86,7 +86,7 @@ export default function Layout({
       <aside className={cx('sidebar', mobileOpen && 'sidebar-open')}>
         <div className="brand-row">
           <div className="brand-mark"><Building2 size={20} /></div>
-          <div><strong>Vyapaar</strong><span>Business Suite</span></div>
+          <div><strong>iLikeData</strong><span>Business Suite</span></div>
           <button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button>
         </div>
         <div className="shop-chip">
@@ -114,7 +114,7 @@ export default function Layout({
         <div className="sidebar-help">
           <CreditCard size={17} />
           <strong>Need help?</strong>
-          <span>Ask Vyapaar AI for a quick business summary.</span>
+          <span>Ask iLikeData AI for a quick business summary.</span>
         </div>
         <button className="sidebar-signout" onClick={onSignOut}><LogOut size={15} />Sign out</button>
       </aside>

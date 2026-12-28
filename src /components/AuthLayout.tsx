@@ -206,7 +206,7 @@ export default function AuthLayout({ onAuthenticate }: AuthLayoutProps) {
     const demoUser: UserProfile = {
       fullName: "Suresh Chandra",
       shopName: "Saraswati Kirana & General Store",
-      emailOrMobile: "demo@vyapaar.co",
+      emailOrMobile: "demo@ilikedata.example",
       businessType: "Kirana Shop & General Stores",
       isFresh: false // Demo shop uses preloaded seed datasets
     };
@@ -237,7 +237,7 @@ export default function AuthLayout({ onAuthenticate }: AuthLayoutProps) {
               </div>
               <div>
                 <span className="font-extrabold text-sm tracking-widest uppercase font-mono bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-                  Vyapaar
+                  iLikeData
                 </span>
                 <span className="text-[10px] block text-indigo-400 font-bold uppercase tracking-wider font-mono">
                   SaaS Business Assistant
@@ -303,7 +303,7 @@ export default function AuthLayout({ onAuthenticate }: AuthLayoutProps) {
                 {isLoginView ? (
                   <>
                     <LogIn className="text-indigo-600" size={20} />
-                    Welcome Back to Vyapaar
+                    Welcome Back to iLikeData
                   </>
                 ) : (
                   <>
@@ -491,7 +491,7 @@ export default function AuthLayout({ onAuthenticate }: AuthLayoutProps) {
                           });
                         }
                       }}
-                      placeholder="e.g. 9414000000 or merchant@vyapaar.co" 
+                      placeholder="e.g. 9414000000 or merchant@ilikedata.example"
                       className={`w-full text-xs border ${signupErrors.emailOrMobile ? 'border-red-500 focus:border-red-500 bg-red-50/10' : 'border-slate-200 focus:border-indigo-500'} rounded-xl py-2.5 pl-9 pr-3 focus:outline-hidden font-medium text-slate-700 bg-white`}
                     />
                   </div>

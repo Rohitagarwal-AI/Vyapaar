@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import AIAssistant from './components/AIAssistant';
 import AuthScreen from './components/AuthScreen';
 import Dashboard from './components/Dashboard';
+import ImportedDashboard from './components/ImportedDashboard';
+import ImportWizard from './components/ImportWizard';
 import {
   CustomerForm,
   DeliveryForm,
@@ -36,6 +38,7 @@ import {
   writeWorkspace,
 } from './lib/accounts';
 import { currency } from './lib/utils';
+import type { ImportSheet } from './lib/dataImport';
 import type {
   BusinessStore,
   Delivery,
@@ -62,7 +65,7 @@ const readActiveAccount = () => {
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (match) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[match]!);
 
-export default function App() {
+function ExistingWorkspace() {
   const [activePage, setActivePage] = useState<PageId>('dashboard');
   const [account, setAccount] = useState<MerchantAccount | null>(readActiveAccount);
   const [store, setStore] = useState<BusinessStore>(() => {
@@ -206,5 +209,17 @@ export default function App() {
     {dialog === 'supplier' && <SupplierForm onClose={closeDialog} onSave={(supplier: Supplier) => { setStore((current) => ({ ...current, suppliers: [supplier, ...current.suppliers] })); notify('Supplier added.'); closeDialog(); }} />}
     {dialog === 'delivery' && <DeliveryForm store={store} onClose={closeDialog} onSave={(delivery: Delivery) => { setStore((current) => ({ ...current, deliveries: [delivery, ...current.deliveries] })); notify('Delivery scheduled.'); closeDialog(); }} />}
     {dialog === 'staff' && <StaffForm onClose={closeDialog} onSave={(member: StaffMember) => { setStore((current) => ({ ...current, staff: [member, ...current.staff] })); notify('Staff member added.'); closeDialog(); }} />}
+  </>;
+}
+
+export default function App() {
+  const [dashboardSheets, setDashboardSheets] = useState<ImportSheet[]>([]);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
+
+  return <>
+    <div style={{ display: dashboardOpen ? 'none' : undefined }}>
+      <ImportWizard onOpenDashboard={(sheets) => { setDashboardSheets(sheets); setDashboardOpen(true); }} />
+    </div>
+    {dashboardOpen && <ImportedDashboard sheets={dashboardSheets} onReviewData={() => setDashboardOpen(false)} />}
   </>;
 }
