@@ -10,7 +10,7 @@ const demoAccount: MerchantAccount = {
   id: 'demo-owner',
   fullName: 'Mohit Agarwal',
   shopName: 'Mohit Plywood & Hardware',
-  email: 'demo@vyapaar.in',
+  email: 'demo@ilikedata.example',
   phone: '+91 98765 43210',
   password: 'demo123',
   businessType: 'Plywood & Hardware Retail',

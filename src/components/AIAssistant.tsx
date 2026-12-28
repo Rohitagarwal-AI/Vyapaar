@@ -47,7 +47,7 @@ export default function AIAssistant({ store }: { store: BusinessStore }) {
         <div className="assistant-panel">
           <div className="assistant-header">
             <div className="assistant-avatar"><Sparkles size={17} /></div>
-            <div><strong>Vyapaar AI</strong><span>Business assistant · Online</span></div>
+            <div><strong>iLikeData AI</strong><span>Business assistant · Online</span></div>
             <button onClick={() => setOpen(false)} aria-label="Close AI assistant"><X size={18} /></button>
           </div>
           <div className="assistant-messages">

@@ -384,7 +384,7 @@ export default function Dashboard({
             { id: 'payment', label: "Payment Settle", icon: CheckCircle2, color: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20" },
             { id: 'add_product', label: "Add Product Catalog", icon: Plus, color: "bg-amber-500/10 text-amber-300 border-amber-500/20 hover:bg-amber-500/20" },
             { id: 'reports', label: "Generate Report", icon: FileText, color: "bg-teal-500/10 text-teal-300 border-teal-500/20 hover:bg-teal-500/20", navigate: 'reports' },
-            { id: 'chat_ai', label: "Vyapaar buddy AI", icon: Bot, color: "bg-purple-500/10 text-purple-300 border-purple-500/20 hover:bg-purple-500/20", chat: true }
+            { id: 'chat_ai', label: "iLikeData buddy AI", icon: Bot, color: "bg-purple-500/10 text-purple-300 border-purple-500/20 hover:bg-purple-500/20", chat: true }
           ].map(act => {
             const Icon = act.icon;
             return (

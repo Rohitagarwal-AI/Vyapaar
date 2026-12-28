@@ -73,7 +73,7 @@ export default function AuthScreen({
         <div className="auth-showcase-grid" />
         <div className="auth-brand">
           <div className="auth-brand-mark"><Building2 size={22} /></div>
-          <div><strong>Vyapaar</strong><span>Business Suite</span></div>
+          <div><strong>iLikeData</strong><span>Business Suite</span></div>
         </div>
 
         <div className="auth-pitch">
@@ -107,13 +107,13 @@ export default function AuthScreen({
       <section className="auth-form-panel">
         <div className="auth-mobile-brand">
           <div className="auth-brand-mark"><Building2 size={20} /></div>
-          <div><strong>Vyapaar</strong><span>Business Suite</span></div>
+          <div><strong>iLikeData</strong><span>Business Suite</span></div>
         </div>
 
         <div className="auth-form-wrap">
           <div className="auth-form-heading">
             <span>{mode === 'signin' ? 'Welcome back' : 'Start your workspace'}</span>
-            <h2>{mode === 'signin' ? 'Sign in to Vyapaar' : 'Create your business account'}</h2>
+            <h2>{mode === 'signin' ? 'Sign in to iLikeData' : 'Create your business account'}</h2>
             <p>{mode === 'signin' ? 'Continue managing your shop with your saved business records.' : 'Set up a secure workspace for your shop in a few details.'}</p>
           </div>
 
@@ -146,7 +146,7 @@ export default function AuthScreen({
           )}
 
           <div className="auth-switch">
-            <span>{mode === 'signin' ? 'New to Vyapaar?' : 'Already have an account?'}</span>
+            <span>{mode === 'signin' ? 'New to iLikeData?' : 'Already have an account?'}</span>
             <button onClick={() => { setMode(mode === 'signin' ? 'create' : 'signin'); setError(''); }}>
               {mode === 'signin' ? 'Create an account' : 'Sign in instead'}
             </button>

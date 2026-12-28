@@ -479,7 +479,7 @@ export default function App() {
         <button
           onClick={() => setIsAIAssistantOpen(!isAIAssistantOpen)}
           className="w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl hover:shadow-2xl flex items-center justify-center transition-all cursor-pointer transform hover:scale-110 active:scale-95 border-2 border-white ring-4 ring-indigo-50"
-          title="Open Vyapaar Buddy AI"
+          title="Open iLikeData Buddy AI"
         >
           {isAIAssistantOpen ? <X size={22} /> : <Bot size={22} className="animate-bounce" />}
         </button>

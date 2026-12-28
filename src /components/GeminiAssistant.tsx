@@ -48,7 +48,7 @@ export default function GeminiAssistant({
       {
         id: 'welcome-1',
         role: 'assistant',
-        content: `👋 **Namaste! Main aapka Vyapaar Buddy assistant hoon!**\n\nMain aapke *${shop}* ke saare records dekh sakta hoon. Main kya madad karu?\n\n*   📊 **Sales Analysis**: *"Mera saptahik dhandha kaisa raha?"*\n*   ⏳ **Dues Settle (Udhaar)**: *"Ramesh Sharma ke liye WhatsApp alert likhein."*\n*   📦 **Inventory Planning**: *"Surplus items ke liye combo offer suggest karein."*\n\nAap mujhe Hinglish ya English kisi me bhi puch sakte hain!`,
+        content: `👋 **Namaste! Main aapka iLikeData Buddy assistant hoon!**\n\nMain aapke *${shop}* ke saare records dekh sakta hoon. Main kya madad karu?\n\n*   📊 **Sales Analysis**: *"Mera saptahik dhandha kaisa raha?"*\n*   ⏳ **Dues Settle (Udhaar)**: *"Ramesh Sharma ke liye WhatsApp alert likhein."*\n*   📦 **Inventory Planning**: *"Surplus items ke liye combo offer suggest karein."*\n\nAap mujhe Hinglish ya English kisi me bhi puch sakte hain!`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }
     ];
@@ -150,7 +150,7 @@ export default function GeminiAssistant({
             <Bot size={18} className="animate-bounce" />
           </div>
           <div>
-            <span className="font-extrabold text-slate-800 text-xs block">Vyapaar Buddy AI Coach</span>
+            <span className="font-extrabold text-slate-800 text-xs block">iLikeData Buddy AI Coach</span>
             <span className="text-[10px] text-slate-400 font-semibold flex items-center gap-1">
               <Sparkles size={10} className="text-amber-500" /> Powered by Gemini 3.5 Flash
             </span>
@@ -271,7 +271,7 @@ export default function GeminiAssistant({
                   <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce delay-150"></span>
                   <span className="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce delay-300"></span>
                 </div>
-                <span>Vyapaar Buddy is analyzing baki khata books...</span>
+                <span>iLikeData Buddy is analyzing baki khata books...</span>
               </div>
             </div>
           </div>

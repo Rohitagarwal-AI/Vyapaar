@@ -582,7 +582,7 @@ export default function LedgerCashbook({
                     </h4>
                     
                     <div className="bg-white border rounded-xl p-3 text-xs font-mono text-slate-650 max-h-24 overflow-y-auto relative p-3">
-                      Darshak, Namaste! Vyapaar baki-khata se nivedan: Aapke {activeCustomerProfile.name} ke account me ₹{activeCustomerProfile.netUdhaar} ka pending outstanding baki hai. Kripya UPI scan ya cash se {currentShopName} me bhugtan karein. Dhanyawad!
+                      Darshak, Namaste! iLikeData baki-khata se nivedan: Aapke {activeCustomerProfile.name} ke account me ₹{activeCustomerProfile.netUdhaar} ka pending outstanding baki hai. Kripya UPI scan ya cash se {currentShopName} me bhugtan karein. Dhanyawad!
                     </div>
 
                     <div className="flex gap-2">

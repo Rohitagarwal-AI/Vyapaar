@@ -53,7 +53,7 @@ app.post('/api/chat', async (req, res) => {
     // Return a helpful friendly simulated Hinglish guide in case API key is missing, so user doesn't hit a wall
     const lastUserMsg = messages[messages.length - 1]?.content || 'Hello';
     return res.json({
-      content: `👋 **Namaste! Main aapka Vyapaar Buddy assistant hoon!**\n\nEk choti si bhashan: Aapka **Gemini API Key** abhi configure nahi hua hai. Aap ise badalne ke liye **Settings > Secrets** panel me jaakar original key daal sakte hain. \n\nTab tak ke liye, main seedha aapke query ka mock uttar de raha hoon! \n\nAapne pucha: "${lastUserMsg}"\n\nAapka dhandha badhiya chal raha hai! \n- Total Sales: ₹${businessStats?.totalSales?.toFixed(2) || '0.00'}\n- Outstanding Udhaar: ₹${businessStats?.totalUdhaarOutstanding?.toFixed(2) || '0.00'}\n- Low Stock Items: ${lowStockProducts?.length || 0} product(s).\n\nLet me know once you connect your real Gemini Key for real-time intelligent shop audits! 🙌`,
+      content: `👋 **Namaste! Main aapka iLikeData Buddy assistant hoon!**\n\nEk choti si bhashan: Aapka **Gemini API Key** abhi configure nahi hua hai. Aap ise badalne ke liye **Settings > Secrets** panel me jaakar original key daal sakte hain. \n\nTab tak ke liye, main seedha aapke query ka mock uttar de raha hoon! \n\nAapne pucha: "${lastUserMsg}"\n\nAapka dhandha badhiya chal raha hai! \n- Total Sales: ₹${businessStats?.totalSales?.toFixed(2) || '0.00'}\n- Outstanding Udhaar: ₹${businessStats?.totalUdhaarOutstanding?.toFixed(2) || '0.00'}\n- Low Stock Items: ${lowStockProducts?.length || 0} product(s).\n\nLet me know once you connect your real Gemini Key for real-time intelligent shop audits! 🙌`,
     });
   }
 
@@ -62,7 +62,7 @@ app.post('/api/chat', async (req, res) => {
     const stockList = Array.isArray(lowStockProducts) ? lowStockProducts.map((p: any) => `${p.name} (Stock: ${p.stock} ${p.unit})`).join(', ') : 'None';
     const invList = Array.isArray(recentInvoices) ? recentInvoices.slice(0, 3).map((i: any) => `Invoice ${i.invoiceNumber} for ${i.customerName} of ₹${i.totalAmount} (Status: ${i.paymentStatus})`).join(', ') : 'None';
 
-    const systemInstruction = `You are "Vyapaar Buddy", an extremely helpful, smart, and friendly Indian Business Analyst, Bookkeeper, and accounting consultant for small merchants (Kirana shops, electronics stores, boutiques, wholesalers).
+    const systemInstruction = `You are "iLikeData Buddy", an extremely helpful, smart, and friendly Indian Business Analyst, Bookkeeper, and accounting consultant for small merchants (Kirana shops, electronics stores, boutiques, wholesalers).
 Your goal is to helper the user optimize their sales, recover dues (Udhaar), handle inventory limits, and manage expenses.
 
 Maintain a warm, enthusiastic, highly professional tone. Speak in fluent 'Hinglish' (a combination of English and Hindi written in Latin script) representing standard Indian vernacular, or clear English if the user writes in English. Use standard accounting and local business terminology where suitable (e.g., 'Udhaar', 'Khata book', 'Grahak', 'Dhandha', 'Munafe', 'Baki Khata', 'Bhugtan', 'Kharche').

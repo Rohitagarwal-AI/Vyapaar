@@ -76,7 +76,7 @@ export default function ReportsManager({
     customerDetails.forEach(c => {
       csv += `"${c.name}","${c.phone || 'N/A'}",${c.netUdhaar},"${c.riskLevel}",${c.reminderCount},"${c.lastTransactionDate || 'N/A'}","${c.dueDate || 'N/A'}"\n`;
     });
-    downloadCSV("Vyapaar_Credit_Outstanding_Report.csv", csv);
+    downloadCSV("iLikeData_Credit_Outstanding_Report.csv", csv);
   };
 
   const handleExportInventoryReport = () => {
@@ -87,7 +87,7 @@ export default function ReportsManager({
       const profit = valRetail - valCost;
       csv += `"${p.sku || 'N/A'}","${p.name}","${p.category}","${p.unit}",${p.stock},${p.minStockAlert},${p.purchasePrice},${p.salePrice},${valCost},${valRetail},${profit}\n`;
     });
-    downloadCSV("Vyapaar_Inventory_Valuation_Report.csv", csv);
+    downloadCSV("iLikeData_Inventory_Valuation_Report.csv", csv);
   };
 
   const handleExportFinancialSummary = () => {
@@ -98,7 +98,7 @@ export default function ReportsManager({
     csv += `"Shop Galla Cash Balance",${stats.cashInHand},"Available cash liquidity"\n`;
     csv += `"Calculated Net Store Profits",${stats.netProfit},"Gross sales minus costs"\n`;
     csv += `"Stock Cost Valuation",${totalStockCostValuation},"Raw capital in warehousing products"\n`;
-    downloadCSV("Vyapaar_General_Business_Financial_Report.csv", csv);
+    downloadCSV("iLikeData_General_Business_Financial_Report.csv", csv);
   };
 
   return (
@@ -214,7 +214,7 @@ export default function ReportsManager({
               <div className="p-1 rounded bg-amber-100 text-amber-700">
                 <Sparkles size={16} />
               </div>
-              <h4 className="text-xs font-black tracking-wide text-amber-800 uppercase">Vyapaar Buddy Dynamic Audit Insights</h4>
+              <h4 className="text-xs font-black tracking-wide text-amber-800 uppercase">iLikeData Buddy Dynamic Audit Insights</h4>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-650 leading-relaxed">
