@@ -21,6 +21,8 @@ CSV and XLSX files are parsed in the browser. The current upload and dashboard f
 
 ## Current build stage
 
-Stage 1 provides upload, templates, sample data, sheet detection, editable column mappings, previews, and data-quality findings. Stage 2 provides the data-backed Dashboard. Other tabs, Ask Your Data, and report exports are built in later stages.
+Stage 1 provides upload, templates, sample data, sheet detection, editable column mappings, previews, and data-quality findings. The Dashboard supports sales, inventory, customer balances, and real estate listings. Real estate results include status mix, median prices, price per recorded area, property-type and location comparisons, sale-to-list patterns, and searchable filters. A listing-date field is needed for time-based trends; the dashboard says so when it is missing.
+
+Other tab-specific dashboards, Ask Your Data, and PDF/Excel report exports are built in later stages.
 
 Render deployment steps will be added with the final delivery once the application flow is complete.

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { ImportSheet } from '../lib/dataImport';
 import { deriveDashboardMetrics, type DashboardMetrics } from '../lib/dashboardMetrics';
+import RealEstateDashboard from './RealEstateDashboard';
 
 interface ImportedDashboardProps {
   sheets: ImportSheet[];
@@ -201,7 +202,7 @@ function SalesChart({ metrics }: { metrics: DashboardMetrics }) {
   </div>;
 }
 
-export default function ImportedDashboard({ sheets, onReviewData }: ImportedDashboardProps) {
+function StandardImportedDashboard({ sheets, onReviewData }: ImportedDashboardProps) {
   const metrics = useMemo(() => deriveDashboardMetrics(sheets), [sheets]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -274,4 +275,11 @@ export default function ImportedDashboard({ sheets, onReviewData }: ImportedDash
       </section>
     </main>
   </div>;
+}
+
+export default function ImportedDashboard(props: ImportedDashboardProps) {
+  if (props.sheets.some((sheet) => sheet.type === 'realEstate')) {
+    return <RealEstateDashboard sheets={props.sheets} onReviewData={props.onReviewData} />;
+  }
+  return <StandardImportedDashboard {...props} />;
 }
