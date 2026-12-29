@@ -21,7 +21,7 @@ CSV and XLSX files are parsed in the browser. The current upload and dashboard f
 
 ## Current build stage
 
-Stage 1 provides upload, templates, sample data, sheet detection, editable column mappings, previews, and data-quality findings. The Dashboard supports sales, inventory, customer balances, and real estate listings. Real estate results include status mix, median prices, price per recorded area, property-type and location comparisons, sale-to-list patterns, and searchable filters. A listing-date field is needed for time-based trends; the dashboard says so when it is missing.
+Stage 1 provides upload, templates, sample data, sheet detection, editable column mappings, previews, and data-quality findings. The Dashboard analyzes every included sheet with a shared engine. It infers numeric, date, grouped, and text columns from the uploaded values; calculates coverage, distributions, medians, ranges, group comparisons, numeric associations, and time patterns when the source supports them; and creates evidence-backed next steps. Selecting a sheet and applying search, group, or numeric range filters recalculates the dashboard and its source table. Unknown sheet formats still receive general pattern analysis. Recommendations are calculated in code and do not claim a cause or guaranteed result.
 
 Other tab-specific dashboards, Ask Your Data, and PDF/Excel report exports are built in later stages.
 
