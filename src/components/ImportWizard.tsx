@@ -32,7 +32,7 @@ import {
 type ImportStep = 'upload' | 'check' | 'complete';
 type ImportableType = Exclude<ImportSheetType, 'unclassified' | 'ignored'>;
 
-const importableTypes: ImportableType[] = ['sales', 'customers', 'inventory', 'payments', 'suppliers', 'delivery', 'staff'];
+const importableTypes: ImportableType[] = ['sales', 'customers', 'inventory', 'payments', 'suppliers', 'delivery', 'staff', 'realEstate'];
 
 const formatBytes = (size: number) => size < 1024 * 1024
   ? `${Math.max(1, Math.round(size / 1024))} KB`
@@ -259,7 +259,7 @@ export default function ImportWizard({ onOpenDashboard }: { onOpenDashboard: (sh
       {errors.length > 0 && <div className="import-error-list" role="alert"><strong>Some files could not be read</strong>{errors.map((error) => <p key={error}><CircleAlert size={15} />{error}</p>)}</div>}
 
       <div className="import-options">
-        <button className="import-sample-button" onClick={trySample} disabled={busy}><Sparkles size={17} /><span><strong>Try sample data</strong><small>Explore example sheets for all 7 data types</small></span><ArrowRight size={16} /></button>
+        <button className="import-sample-button" onClick={trySample} disabled={busy}><Sparkles size={17} /><span><strong>Try sample data</strong><small>Explore example sheets for sales, inventory, customers, and more</small></span><ArrowRight size={16} /></button>
         <div className="import-template-card">
           <div className="import-template-icon"><Download size={17} /></div>
           <label><strong>Download a template</strong><span>Start with columns iLikeData can recognize.</span></label>

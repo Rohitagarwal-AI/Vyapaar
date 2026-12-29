@@ -6,6 +6,7 @@ export type ImportSheetType =
   | 'suppliers'
   | 'delivery'
   | 'staff'
+  | 'realEstate'
   | 'unclassified'
   | 'ignored';
 
@@ -57,6 +58,7 @@ export const SHEET_TYPE_LABELS: Record<ImportSheetType, string> = {
   suppliers: 'Suppliers',
   delivery: 'Delivery',
   staff: 'Staff',
+  realEstate: 'Real estate',
   unclassified: 'Choose a type',
   ignored: 'Skip this sheet',
 };
@@ -126,6 +128,22 @@ const fieldDefinitions: Record<Exclude<ImportSheetType, 'unclassified' | 'ignore
     { key: 'task', label: 'Task', aliases: ['task', 'responsibility', 'assigned task'] },
     { key: 'access', label: 'Access permissions', aliases: ['access', 'permissions', 'permission profile'] },
   ],
+  realEstate: [
+    { key: 'listingId', label: 'Listing ID', aliases: ['listing id', 'listing number', 'listing code', 'property id', 'mls number', 'mls id'] },
+    { key: 'propertyType', label: 'Property type', required: true, aliases: ['property type', 'home type', 'dwelling type', 'building type', 'type of property'] },
+    { key: 'city', label: 'City', aliases: ['city', 'municipality', 'town', 'locality'] },
+    { key: 'state', label: 'State or region', aliases: ['state', 'province', 'region'] },
+    { key: 'location', label: 'Location', aliases: ['location', 'market', 'address', 'neighborhood'] },
+    { key: 'bedrooms', label: 'Bedrooms', kind: 'number', aliases: ['bedrooms', 'bedroom', 'beds', 'bed count'] },
+    { key: 'bathrooms', label: 'Bathrooms', kind: 'number', aliases: ['bathrooms', 'bathroom', 'baths', 'bath count'] },
+    { key: 'area', label: 'Property area or square footage', kind: 'number', aliases: ['square footage', 'square feet', 'sq ft', 'sqft', 'floor area', 'living area', 'built up area', 'area'] },
+    { key: 'yearBuilt', label: 'Year built', kind: 'number', aliases: ['year built', 'built year', 'construction year'] },
+    { key: 'listPrice', label: 'List or asking price', required: true, kind: 'number', aliases: ['list price', 'listing price', 'asking price', 'original price', 'asking amount'] },
+    { key: 'salePrice', label: 'Sale or contract price', kind: 'number', aliases: ['sale price', 'sold price', 'closing price', 'contract price'] },
+    { key: 'status', label: 'Listing status', aliases: ['listing status', 'market status', 'status'] },
+    { key: 'listedDate', label: 'Listing date', kind: 'date', aliases: ['listing date', 'date listed', 'listed on', 'listing start date'] },
+    { key: 'daysOnMarket', label: 'Days on market', kind: 'number', aliases: ['days on market', 'market days', 'days listed', 'dom'] },
+  ],
 };
 
 export const fieldsForType = (type: ImportSheetType): ImportField[] =>
@@ -152,7 +170,10 @@ export function detectSheetType(columns: string[]): ImportSheetType {
     const score = Object.values(matched).filter((index) => index !== null).length;
     const requiredMatches = fieldDefinitions[type].filter((field) => field.required && matched[field.key] !== null).length;
     const minimumRequired = Math.min(1, fieldDefinitions[type].filter((field) => field.required).length);
-    if (score > bestScore && requiredMatches >= minimumRequired) {
+    const realEstateSignals = ['listingId', 'propertyType', 'city', 'state', 'location', 'bedrooms', 'bathrooms', 'area', 'yearBuilt', 'salePrice', 'status', 'listedDate', 'daysOnMarket']
+      .filter((key) => matched[key] !== null).length;
+    const hasRealEstateShape = type !== 'realEstate' || (matched.listPrice !== null && realEstateSignals >= 2);
+    if (score > bestScore && requiredMatches >= minimumRequired && hasRealEstateShape) {
       bestType = type;
       bestScore = score;
       tied = false;
@@ -300,7 +321,9 @@ const rowFieldValue = (sheet: ImportSheet, row: string[], key: string) => {
 };
 
 function duplicateKey(sheet: ImportSheet, row: string[]): string | null {
-  const get = (key: string) => rowFieldValue(sheet, row, key).toLowerCase();
+  const get = (key: string) => key === '__fullRow'
+    ? row.map((value) => String(value ?? '').trim().toLowerCase()).join('|')
+    : rowFieldValue(sheet, row, key).toLowerCase();
   const partsByType: Record<Exclude<ImportSheetType, 'unclassified' | 'ignored'>, string[]> = {
     sales: get('invoice') ? (get('product') ? ['invoice', 'product', 'quantity', 'amount'] : ['invoice', 'date', 'amount']) : ['date', 'customer', 'amount'],
     customers: get('phone') ? ['phone'] : ['name'],
@@ -309,6 +332,7 @@ function duplicateKey(sheet: ImportSheet, row: string[]): string | null {
     suppliers: ['name'],
     delivery: get('order') ? ['order', 'date'] : ['customer', 'date', 'address'],
     staff: get('phone') ? ['phone'] : ['name'],
+    realEstate: get('listingId') ? ['listingId'] : ['__fullRow'],
   };
   const parts = partsByType[sheet.type as keyof typeof partsByType];
   if (!parts || parts.every((key) => !get(key))) return null;
@@ -329,9 +353,17 @@ export function auditSheet(sheet: ImportSheet): SheetAudit {
     const invalidRows: number[] = [];
     sheet.rows.forEach((row, rowIndex) => {
       const value = String(row[index] ?? '').trim();
-      if (!value) missingRows.push(rowIndex + 2);
+      if (!value) {
+        const status = sheet.type === 'realEstate' ? rowFieldValue(sheet, row, 'status').toLowerCase() : '';
+        const soldPriceRequired = field.key === 'salePrice' && /^(sold|closed|settled|completed?)$/.test(status);
+        if (field.key !== 'salePrice' || soldPriceRequired) missingRows.push(rowIndex + 2);
+      }
       else if (field.kind === 'date' && parseImportDate(value) === null) invalidRows.push(rowIndex + 2);
-      else if (field.kind === 'number' && parseImportNumber(value) === null) invalidRows.push(rowIndex + 2);
+      else if (field.kind === 'number') {
+        const parsed = parseImportNumber(value);
+        const mustBePositive = sheet.type === 'realEstate' && ['listPrice', 'salePrice', 'area'].includes(field.key);
+        if (parsed === null || (mustBePositive && parsed <= 0)) invalidRows.push(rowIndex + 2);
+      }
     });
     if (missingRows.length) missingValues.push({ field: field.label, count: missingRows.length, rows: missingRows.slice(0, 5) });
     if (invalidRows.length && field.kind === 'date') invalidDates.push({ field: field.label, count: invalidRows.length, rows: invalidRows.slice(0, 5) });
